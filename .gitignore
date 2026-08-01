@@ -1,0 +1,16 @@
+# Build artifacts
+target/
+*.jar
+*.war
+*.ear
+
+# Datasets and large model archives
+dataset/
+aws-ec2-deploy.zip
+
+# IDE & OS files
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

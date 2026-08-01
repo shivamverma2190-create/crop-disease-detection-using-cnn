@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Disease AI | Smart Plant Health Classifier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Clean Header Navigation -->
+    <nav class="app-nav">
+        <div class="nav-left">
+            <div class="brand-logo">
+                <span class="logo-icon">🌱</span>
+                <span class="logo-title">Crop AI</span>
+                <span class="logo-subtitle">Scanner</span>
+            </div>
+            <div class="nav-links">
+                <a href="#" class="active">Home</a>
+                <a href="#scan-section">Diagnostic Scan</a>
+                <a href="#about-section">Disease Guide</a>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span class="status-indicator"><span class="green-dot"></span> AI ENGINE ACTIVE</span>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Hero Section -->
+        <header class="hero">
+            <h1 class="hero-title">CROP DISEASE DETECTOR</h1>
+            <p class="hero-subtitle">Upload a plant leaf photo for instant disease diagnosis, confidence analysis, and agricultural treatment recommendations.</p>
+        </header>
+
+        <!-- Main Card Grid -->
+        <div class="grid" id="scan-section">
+            <!-- Upload Card -->
+            <div class="card card-upload">
+                <div class="card-header">
+                    <span class="header-icon">📷</span>
+                    <h2>UPLOAD LEAF SAMPLE</h2>
+                </div>
+
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-content">
+                        <div class="upload-icon-circle">
+                            <span>🍃</span>
+                        </div>
+                        <p class="drop-main-text">Drag & drop your crop leaf photo</p>
+                        <p class="drop-sub-text">Supports JPG, PNG, WEBP image formats</p>
+                    </div>
+                    <input type="file" id="fileInput" class="file-input" accept="image/*">
+                </div>
+
+                <div class="preview-container" id="previewContainer">
+                    <div class="preview-wrapper">
+                        <img id="previewImg" class="preview-img" alt="Leaf Preview">
+                        <div class="scan-overlay" id="scanOverlay">
+                            <div class="scan-line"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="analyzeBtn" class="btn btn-action" disabled>
+                    <span id="btnText"><span class="play-icon">▶</span> START DIAGNOSTIC SCAN</span>
+                    <div id="btnSpinner" class="spinner"></div>
+                </button>
+            </div>
+
+            <!-- Diagnosis Result Card -->
+            <div class="card card-result">
+                <div class="card-header">
+                    <span class="header-icon">🔬</span>
+                    <h2>DIAGNOSIS & REMEDY REPORT</h2>
+                </div>
+
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon-wrap">
+                        <span>🩺</span>
+                    </div>
+                    <h3>Ready for Diagnosis</h3>
+                    <p>Select or drop a leaf image on the left and click "Start Diagnostic Scan".</p>
+                </div>
+
+                <div id="resultContent" class="result-content" style="display: none;">
+                    <div class="result-badge-wrap">
+                        <span id="statusBadge" class="status-pill status-healthy">HEALTHY CROP</span>
+                        <span id="matchPercentage" class="match-score">99% MATCH</span>
+                    </div>
+                    
+                    <div class="diagnosis-header">
+                        <span class="category-label">CLASSIFIED CATEGORY</span>
+                        <h3 id="diseaseName" class="diagnosis-title">Potato Healthy</h3>
+                    </div>
+
+                    <!-- Confidence Progress Bar -->
+                    <div class="confidence-box">
+                        <div class="confidence-info">
+                            <span>Model Confidence</span>
+                            <span id="confidenceVal" class="confidence-num">98.5%</span>
+                        </div>
+                        <div class="confidence-bar-bg">
+                            <div id="confidenceBar" class="confidence-bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Probabilities Breakdown -->
+                    <div class="prob-section">
+                        <p class="prob-title">PROBABILITY BREAKDOWN</p>
+                        <div id="probList" class="prob-list"></div>
+                    </div>
+
+                    <!-- Foliage & Remedy Information -->
+                    <div class="remedy-card">
+                        <div class="remedy-header">
+                            <span class="remedy-icon">📋</span>
+                            <h4>Foliage Analysis</h4>
+                        </div>
+                        <p id="diseaseDesc">Description will appear here.</p>
+                    </div>
+
+                    <div class="remedy-card remedy-action">
+                        <div class="remedy-header">
+                            <span class="remedy-icon">💊</span>
+                            <h4>Recommended Treatment & Action</h4>
+                        </div>
+                        <p id="remedyText">Remedy details will appear here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImg = document.getElementById('previewImg');
+        const scanOverlay = document.getElementById('scanOverlay');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+
+        const emptyState = document.getElementById('emptyState');
+        const resultContent = document.getElementById('resultContent');
+        const statusBadge = document.getElementById('statusBadge');
+        const matchPercentage = document.getElementById('matchPercentage');
+        const diseaseName = document.getElementById('diseaseName');
+        const confidenceVal = document.getElementById('confidenceVal');
+        const confidenceBar = document.getElementById('confidenceBar');
+        const probList = document.getElementById('probList');
+        const diseaseDesc = document.getElementById('diseaseDesc');
+        const remedyText = document.getElementById('remedyText');
+
+        let selectedFile = null;
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file (JPG, PNG).');
+                return;
+            }
+            selectedFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImg.src = e.target.result;
+                previewContainer.style.display = 'block';
+                analyzeBtn.disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            btnText.style.display = 'none';
+            btnSpinner.style.display = 'block';
+            analyzeBtn.disabled = true;
+            scanOverlay.style.display = 'block';
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Server classification error');
+                }
+
+                displayResults(data);
+
+            } catch (err) {
+                alert('Error processing leaf image: ' + err.message);
+            } finally {
+                btnText.style.display = 'inline-flex';
+                btnSpinner.style.display = 'none';
+                analyzeBtn.disabled = false;
+                scanOverlay.style.display = 'none';
+            }
+        });
+
+        function displayResults(data) {
+            emptyState.style.display = 'none';
+            resultContent.style.display = 'block';
+
+            if (data.status === 'HEALTHY') {
+                statusBadge.className = 'status-pill status-healthy';
+                statusBadge.textContent = 'HEALTHY CROP';
+            } else {
+                statusBadge.className = 'status-pill status-diseased';
+                statusBadge.textContent = 'DISEASE DETECTED';
+            }
+
+            diseaseName.textContent = data.diseaseName;
+            confidenceVal.textContent = data.confidence + '%';
+            matchPercentage.textContent = data.confidence + '% MATCH';
+            confidenceBar.style.width = data.confidence + '%';
+            diseaseDesc.textContent = data.description;
+            remedyText.textContent = data.remedy;
+
+            if (data.classProbabilities) {
+                probList.innerHTML = '';
+                Object.entries(data.classProbabilities).forEach(([label, prob]) => {
+                    const item = document.createElement('div');
+                    item.className = 'prob-item';
+                    item.innerHTML = `
+                        <div class="prob-header">
+                            <span class="prob-label">${label}</span>
+                            <span class="prob-val">${prob}%</span>
+                        </div>
+                        <div class="prob-bar-bg">
+                            <div class="prob-bar-fill" style="width: ${prob}%;"></div>
+                        </div>
+                    `;
+                    probList.appendChild(item);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
